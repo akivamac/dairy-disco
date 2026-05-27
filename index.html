@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐔 THE DAIRY DISCO 🐄</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Password overlay */
+        #passwordOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out;
+        }
+
+        #passwordOverlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .password-container {
+            text-align: center;
+        }
+
+        .password-container h1 {
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 2em;
+            letter-spacing: 2px;
+        }
+
+        .password-input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #passwordInput {
+            padding: 12px 20px;
+            font-size: 18px;
+            border: 2px solid #fff;
+            background: transparent;
+            color: #fff;
+            border-radius: 5px;
+            width: 250px;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        #passwordInput::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        #passwordInput:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        #passwordBtn {
+            padding: 12px 30px;
+            font-size: 18px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        #passwordBtn:hover {
+            background: #ff5252;
+        }
+
+        /* Main scene */
+        #scene {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #87ceeb 0%, #e0f6ff 50%, #90ee90 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Title bar */
+        #titleBar {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            #titleBar {
+                font-size: 1.5em;
+            }
+        }
+
+        /* Sky elements */
+        .sun {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #ffd700;
+            border-radius: 50%;
+            top: 30px;
+            right: 50px;
+            box-shadow: 0 0 40px #ffaa00;
+        }
+
+        .cloud {
+            position: absolute;
+            top: 80px;
+            width: 100px;
+            height: 40px;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            animation: drift linear infinite;
+        }
+
+        .cloud:nth-child(1) { left: 10%; animation-duration: 20s; }
+        .cloud:nth-child(2) { left: 20%; animation-duration: 25s; animation-delay: 2s; top: 100px; }
+        .cloud:nth-child(3) { left: 30%; animation-duration: 22s; animation-delay: 4s; top: 60px; }
+
+        @keyframes drift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+
+        /* Grass */
+        #grass {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 25%;
+            background: linear-gradient(180deg, #228B22 0%, #1a6b1a 100%);
+        }
+
+        /* Animals container */
+        .animals-container {
+            position: absolute;
+            bottom: 25%;
+            left: 0;
+            right: 0;
+            height: 35%;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 0 5%;
+        }
+
+        @media (max-width: 800px) {
+            .animals-container {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 20px;
+            }
+        }
+
+        /* Individual animal */
+        .animal {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .cow {
+            width: 80px;
+            height: 60px;
+            animation: cowDance 2s ease-in-out infinite;
+        }
+
+        .chicken {
+            width: 50px;
+            height: 60px;
+            animation: chickenDance 1.5s ease-in-out infinite;
+        }
+
+        .cow:nth-child(1) { animation-delay: 0s; }
+        .cow:nth-child(2) { animation-delay: 0.3s; }
+        .cow:nth-child(3) { animation-delay: 0.6s; }
+
+        .chicken:nth-child(4) { animation-delay: 0.1s; }
+        .chicken:nth-child(5) { animation-delay: 0.4s; }
+        .chicken:nth-child(6) { animation-delay: 0.7s; }
+
+        @keyframes cowDance {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(-2deg); }
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(-12px) rotate(2deg); }
+        }
+
+        @keyframes chickenDance {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-18px) rotate(-3deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+            75% { transform: translateY(-15px) rotate(-2deg); }
+        }
+
+        /* Music notes */
+        .music-notes {
+            position: absolute;
+            bottom: 20%;
+            font-size: 2em;
+            animation: float 4s ease-in infinite;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .music-note-1 { left: 5%; animation-delay: 0s; }
+        .music-note-2 { left: 15%; animation-delay: 1s; }
+        .music-note-3 { left: 25%; animation-delay: 0.5s; }
+        .music-note-4 { left: 75%; animation-delay: 1.5s; }
+        .music-note-5 { left: 85%; animation-delay: 0.8s; }
+        .music-note-6 { left: 95%; animation-delay: 1.2s; }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(20px);
+                opacity: 0;
+            }
+        }
+
+        /* Farmer */
+        #farmer {
+            position: absolute;
+            bottom: 25%;
+            width: 60px;
+            height: 80px;
+            z-index: 50;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 1.5em;
+            animation: sparkleAnim 0.8s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(10px, -30px) scale(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password overlay -->
+    <div id="passwordOverlay">
+        <div class="password-container">
+            <h1>🔐 ENTER THE DISCO</h1>
+            <div class="password-input-group">
+                <input type="password" id="passwordInput" placeholder="Password...">
+                <button id="passwordBtn">Enter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main scene -->
+    <div id="scene">
+        <div id="titleBar">🐔 THE DAIRY DISCO 🐄</div>
+
+        <div class="sun"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+
+        <!-- Music notes -->
+        <div class="music-notes music-note-1">🎵</div>
+        <div class="music-notes music-note-2">🎶</div>
+        <div class="music-notes music-note-3">🎵</div>
+        <div class="music-notes music-note-4">🎶</div>
+        <div class="music-notes music-note-5">🎵</div>
+        <div class="music-notes music-note-6">🎶</div>
+
+        <!-- Animals -->
+        <div class="animals-container">
+            <div class="animal">
+                <svg class="cow" viewBox="0 0 80 60">
+                    <!-- Body -->
+                    <ellipse cx="40" cy="35" rx="28" ry="18" fill="white" stroke="black" stroke-width="1.5"/>
+                    <!-- Head -->
+                    <circle cx="62" cy="25" r="12" fill="white" stroke="black" stroke-width="1.5"/>
+                    <!-- Spots -->
+                    <ellipse cx="30" cy="32" rx="8" ry="6" fill="black"/>
+                    <ellipse cx="48" cy="38" rx="6" ry="8" fill="black"/>
+                    <ellipse cx="60" cy="28" rx="4" ry="5" fill="black"/>
+                    <!-- Eyes -->
+                    <circle cx="58" cy="22" r="2" fill="black"/>
+                    <!-- Snout -->
+                    <ellipse cx="70" cy="27" rx="4" ry="3" fill="black"/>
+                    <!-- Horns -->
+                    <line x1="62" y1="15" x2="58" y2="8" stroke="black" stroke-width="2"/>
+                    <line x1="62" y1="15" x2="66" y2="8" stroke="black" stroke-width="2"/>
+                    <!-- Legs -->
+                    <line x1="28" y1="50" x2="25" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="40" y1="50" x2="40" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="52" y1="50" x2="55" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="64" y1="48" x2="67" y2="58" stroke="black" stroke-width="2"/>
+                    <!-- Tail -->
+                    <line x1="12" y1="35" x2="5" y2="30" stroke="black" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <div class="animal">
+                <svg class="cow" viewBox="0 0 80 60">
+                    <!-- Body -->
+                    <ellipse cx="40" cy="35" rx="28" ry="18" fill="white" stroke="black" stroke-width="1.5"/>
+                    <!-- Head -->
+                    <circle cx="62" cy="25" r="12" fill="white" stroke="black" stroke-width="1.5"/>
+                    <!-- Spots -->
+                    <ellipse cx="35" cy="30" rx="7" ry="9" fill="black"/>
+                    <ellipse cx="52" cy="40" rx="8" ry="6" fill="black"/>
+                    <!-- Eyes -->
+                    <circle cx="58" cy="22" r="2" fill="black"/>
+                    <!-- Snout -->
+                    <ellipse cx="70" cy="27" rx="4" ry="3" fill="black"/>
+                    <!-- Horns -->
+                    <line x1="62" y1="15" x2="58" y2="8" stroke="black" stroke-width="2"/>
+                    <line x1="62" y1="15" x2="66" y2="8" stroke="black" stroke-width="2"/>
+                    <!-- Legs -->
+                    <line x1="28" y1="50" x2="25" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="40" y1="50" x2="40" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="52" y1="50" x2="55" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="64" y1="48" x2="67" y2="58" stroke="black" stroke-width="2"/>
+                    <!-- Tail -->
+                    <line x1="12" y1="35" x2="5" y2="32" stroke="black" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <div class="animal">
+                <svg class="cow" viewBox="0 0 80 60">
+                    <!-- Body -->
+                    <ellipse cx="40" cy="35" rx="28" ry="18" fill="white" stroke="black" stroke-width="1.5"/>
+                    <!-- Head -->
+                    <circle cx="62" cy="25" r="12" fill="white" stroke="black" stroke-width="1.5"/>
+                    <!-- Spots -->
+                    <ellipse cx="28" cy="35" rx="6" ry="7" fill="black"/>
+                    <ellipse cx="50" cy="32" rx="9" ry="5" fill="black"/>
+                    <ellipse cx="62" cy="20" rx="3" ry="4" fill="black"/>
+                    <!-- Eyes -->
+                    <circle cx="58" cy="22" r="2" fill="black"/>
+                    <!-- Snout -->
+                    <ellipse cx="70" cy="27" rx="4" ry="3" fill="black"/>
+                    <!-- Horns -->
+                    <line x1="62" y1="15" x2="58" y2="8" stroke="black" stroke-width="2"/>
+                    <line x1="62" y1="15" x2="66" y2="8" stroke="black" stroke-width="2"/>
+                    <!-- Legs -->
+                    <line x1="28" y1="50" x2="25" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="40" y1="50" x2="40" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="52" y1="50" x2="55" y2="58" stroke="black" stroke-width="2"/>
+                    <line x1="64" y1="48" x2="67" y2="58" stroke="black" stroke-width="2"/>
+                    <!-- Tail -->
+                    <line x1="12" y1="35" x2="5" y2="28" stroke="black" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <div class="animal">
+                <svg class="chicken" viewBox="0 0 50 60">
+                    <!-- Body -->
+                    <ellipse cx="25" cy="35" rx="15" ry="18" fill="#FFD700" stroke="black" stroke-width="1.5"/>
+                    <!-- Head -->
+                    <circle cx="25" cy="15" r="10" fill="#FFD700" stroke="black" stroke-width="1.5"/>
+                    <!-- Comb -->
+                    <path d="M 25 5 Q 20 0 22 8 Q 25 2 28 8 Q 30 0 25 5" fill="#FF4500" stroke="black" stroke-width="1"/>
+                    <!-- Eye -->
+                    <circle cx="22" cy="12" r="2" fill="black"/>
+                    <!-- Beak -->
+                    <polygon points="30,14 38,13 30,16" fill="#FF8C00" stroke="black" stroke-width="1"/>
+                    <!-- Legs -->
+                    <line x1="20" y1="52" x2="18" y2="60" stroke="black" stroke-width="2"/>
+                    <line x1="30" y1="52" x2="32" y2="60" stroke="black" stroke-width="2"/>
+                    <!-- Wings -->
+                    <ellipse cx="15" cy="35" rx="8" ry="12" fill="#FFA500" stroke="black" stroke-width="1"/>
+                    <ellipse cx="35" cy="35" rx="8" ry="12" fill="#FFA500" stroke="black" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <div class="animal">
+                <svg class="chicken" viewBox="0 0 50 60">
+                    <!-- Body -->
+                    <ellipse cx="25" cy="35" rx="15" ry="18" fill="#FFD700" stroke="black" stroke-width="1.5"/>
+                    <!-- Head -->
+                    <circle cx="25" cy="15" r="10" fill="#FFD700" stroke="black" stroke-width="1.5"/>
+                    <!-- Comb -->
+                    <path d="M 25 5 Q 20 0 22 8 Q 25 2 28 8 Q 30 0 25 5" fill="#FF4500" stroke="black" stroke-width="1"/>
+                    <!-- Eye -->
+                    <circle cx="22" cy="12" r="2" fill="black"/>
+                    <!-- Beak -->
+                    <polygon points="30,14 38,13 30,16" fill="#FF8C00" stroke="black" stroke-width="1"/>
+                    <!-- Legs -->
+                    <line x1="20" y1="52" x2="18" y2="60" stroke="black" stroke-width="2"/>
+                    <line x1="30" y1="52" x2="32" y2="60" stroke="black" stroke-width="2"/>
+                    <!-- Wings -->
+                    <ellipse cx="15" cy="35" rx="8" ry="12" fill="#FFA500" stroke="black" stroke-width="1"/>
+                    <ellipse cx="35" cy="35" rx="8" ry="12" fill="#FFA500" stroke="black" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <div class="animal">
+                <svg class="chicken" viewBox="0 0 50 60">
+                    <!-- Body -->
+                    <ellipse cx="25" cy="35" rx="15" ry="18" fill="#FFD700" stroke="black" stroke-width="1.5"/>
+                    <!-- Head -->
+                    <circle cx="25" cy="15" r="10" fill="#FFD700" stroke="black" stroke-width="1.5"/>
+                    <!-- Comb -->
+                    <path d="M 25 5 Q 20 0 22 8 Q 25 2 28 8 Q 30 0 25 5" fill="#FF4500" stroke="black" stroke-width="1"/>
+                    <!-- Eye -->
+                    <circle cx="22" cy="12" r="2" fill="black"/>
+                    <!-- Beak -->
+                    <polygon points="30,14 38,13 30,16" fill="#FF8C00" stroke="black" stroke-width="1"/>
+                    <!-- Legs -->
+                    <line x1="20" y1="52" x2="18" y2="60" stroke="black" stroke-width="2"/>
+                    <line x1="30" y1="52" x2="32" y2="60" stroke="black" stroke-width="2"/>
+                    <!-- Wings -->
+                    <ellipse cx="15" cy="35" rx="8" ry="12" fill="#FFA500" stroke="black" stroke-width="1"/>
+                    <ellipse cx="35" cy="35" rx="8" ry="12" fill="#FFA500" stroke="black" stroke-width="1"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Farmer SVG -->
+        <svg id="farmer" viewBox="0 0 60 80">
+            <!-- Head -->
+            <circle cx="30" cy="15" r="8" fill="#f4a460"/>
+            <!-- Hat -->
+            <rect x="20" y="5" width="20" height="8" fill="#8b4513" stroke="black" stroke-width="1"/>
+            <polygon points="20,5 40,5 42,2 18,2" fill="#a0522d" stroke="black" stroke-width="1"/>
+            <!-- Body (overalls) -->
+            <rect x="22" y="24" width="16" height="20" fill="#1a5490" stroke="black" stroke-width="1.5"/>
+            <!-- Shirt -->
+            <rect x="20" y="22" width="20" height="8" fill="#ff6b6b" stroke="black" stroke-width="1"/>
+            <!-- Arms -->
+            <line x1="20" y1="26" x2="10" y2="32" stroke="#f4a460" stroke-width="2"/>
+            <line x1="40" y1="26" x2="50" y2="32" stroke="#f4a460" stroke-width="2"/>
+            <!-- Hands -->
+            <circle cx="10" cy="32" r="2" fill="#f4a460"/>
+            <circle cx="50" cy="32" r="2" fill="#f4a460"/>
+            <!-- Legs -->
+            <line x1="26" y1="44" x2="24" y2="65" stroke="black" stroke-width="2"/>
+            <line x1="34" y1="44" x2="36" y2="65" stroke="black" stroke-width="2"/>
+            <!-- Feet -->
+            <rect x="22" y="65" width="4" height="4" fill="#2c1810"/>
+            <rect x="34" y="65" width="4" height="4" fill="#2c1810"/>
+            <!-- Bucket -->
+            <rect x="5" y="35" width="10" height="12" fill="#ff9800" stroke="black" stroke-width="1.5"/>
+            <ellipse cx="10" cy="35" rx="5" ry="3" fill="#ffb74d" stroke="black" stroke-width="1"/>
+        </svg>
+
+        <div id="grass"></div>
+    </div>
+
+    <script>
+        // Password overlay logic
+        const passwordOverlay = document.getElementById('passwordOverlay');
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordBtn = document.getElementById('passwordBtn');
+        const correctPassword = 'moocluck';
+
+        function autoTypePassword() {
+            const chars = correctPassword.split('');
+            let index = 0;
+
+            function typeChar() {
+                if (index < chars.length) {
+                    passwordInput.value += chars[index];
+                    index++;
+                    setTimeout(typeChar, 150);
+                } else {
+                    setTimeout(autoClickButton, 200);
+                }
+            }
+
+            typeChar();
+        }
+
+        function autoClickButton() {
+            passwordBtn.click();
+        }
+
+        function checkPassword() {
+            if (passwordInput.value === correctPassword) {
+                passwordOverlay.classList.add('hidden');
+                startFarmerLoop();
+            }
+        }
+
+        passwordBtn.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Start auto-type on page load
+        window.addEventListener('load', () => {
+            setTimeout(autoTypePassword, 500);
+        });
+
+        // Farmer loop animation
+        const farmerSvg = document.getElementById('farmer');
+        const scene = document.getElementById('scene');
+
+        function startFarmerLoop() {
+            const animals = document.querySelectorAll('.animal');
+            const cows = Array.from(animals).slice(0, 3);
+            const chickens = Array.from(animals).slice(3, 6);
+
+            function getFarmYPosition() {
+                const sceneHeight = scene.clientHeight;
+                const grassHeight = sceneHeight * 0.25;
+                return sceneHeight - grassHeight - 60;
+            }
+
+            async function runFarmerSequence() {
+                while (true) {
+                    const sceneWidth = scene.clientWidth;
+                    const startY = getFarmYPosition();
+
+                    // Walk in from right
+                    farmerSvg.style.left = (sceneWidth - 80) + 'px';
+                    farmerSvg.style.top = startY + 'px';
+                    farmerSvg.style.transform = 'scaleX(1)';
+
+                    await walkToPosition(sceneWidth - 80, sceneWidth / 2 + 100, startY, 2000);
+
+                    // Milk a random cow
+                    const randomCow = cows[Math.floor(Math.random() * cows.length)];
+                    const cowRect = randomCow.getBoundingClientRect();
+                    const sceneRect = scene.getBoundingClientRect();
+                    const cowCenterX = cowRect.left - sceneRect.left + cowRect.width / 2;
+
+                    await walkToPosition(parseInt(farmerSvg.style.left), cowCenterX, startY, 1500);
+                    await milkCow(startY);
+
+                    // Walk to a random chicken
+                    const randomChicken = chickens[Math.floor(Math.random() * chickens.length)];
+                    const chickenRect = randomChicken.getBoundingClientRect();
+                    const chickenCenterX = chickenRect.left - sceneRect.left + chickenRect.width / 2;
+
+                    await walkToPosition(parseInt(farmerSvg.style.left), chickenCenterX, startY, 1500);
+                    await getEgg(chickenCenterX, startY);
+
+                    // Walk off left
+                    await walkToPosition(parseInt(farmerSvg.style.left), -80, startY, 2000);
+
+                    // Wait a bit before starting over
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            }
+
+            function walkToPosition(fromX, toX, y, duration) {
+                return new Promise(resolve => {
+                    const startX = fromX;
+                    const startTime = Date.now();
+                    const direction = toX > fromX ? 1 : -1;
+                    farmerSvg.style.transform = `scaleX(${direction})`;
+
+                    function animate() {
+                        const elapsed = Date.now() - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const currentX = startX + (toX - startX) * progress;
+
+                        farmerSvg.style.left = currentX + 'px';
+
+                        if (progress < 1) {
+                            requestAnimationFrame(animate);
+                        } else {
+                            resolve();
+                        }
+                    }
+
+                    animate();
+                });
+            }
+
+            function milkCow(y) {
+                return new Promise(resolve => {
+                    // Simulate milking animation
+                    const originalLeft = farmerSvg.style.left;
+                    let direction = 1;
+                    let count = 0;
+
+                    const milkInterval = setInterval(() => {
+                        count++;
+                        if (count > 8) {
+                            clearInterval(milkInterval);
+                            farmerSvg.style.left = originalLeft;
+                            resolve();
+                        } else {
+                            farmerSvg.style.left = (parseInt(originalLeft) + direction * 4) + 'px';
+                            direction *= -1;
+                        }
+                    }, 150);
+                });
+            }
+
+            function getEgg(chickenX, y) {
+                return new Promise(resolve => {
+                    // Sparkle effect
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.textContent = '✨';
+                    sparkle.style.left = chickenX + 'px';
+                    sparkle.style.top = (y - 40) + 'px';
+                    scene.appendChild(sparkle);
+
+                    setTimeout(() => sparkle.remove(), 800);
+
+                    // Quick poke animation
+                    const originalLeft = farmerSvg.style.left;
+                    const pokes = [5, -5, 3, -3, 0];
+                    let pokeIndex = 0;
+
+                    const pokeInterval = setInterval(() => {
+                        if (pokeIndex < pokes.length) {
+                            farmerSvg.style.left = (parseInt(originalLeft) + pokes[pokeIndex]) + 'px';
+                            pokeIndex++;
+                        } else {
+                            clearInterval(pokeInterval);
+                            farmerSvg.style.left = originalLeft;
+                            resolve();
+                        }
+                    }, 120);
+                });
+            }
+
+            runFarmerSequence();
+        }
+    </script>
+</body>
+</html>
